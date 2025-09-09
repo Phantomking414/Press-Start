@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Press Start</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root{--red:#e43f3f;--bg:#0f0f12;--card:#121217;--muted:#bdbfc6}
+    html,body{height:100%;margin:0;font-family:'Press Start 2P',cursive,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background: linear-gradient(180deg, #050506 0%, #0b0b0d 100%);
+      color:#edf0f6;display:flex;align-items:center;justify-content:center;padding:28px;
+      box-sizing:border-box;border:6px solid var(--red);border-radius:14px;
+    }
+    .app{width:100%;max-width:1100px}
+    header{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--red),#ff8b8b);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{margin:0;font-size:18px;font-family:'Press Start 2P',cursive}
+    .byline{font-size:13px;color:var(--muted)}
+
+    nav{margin-top:18px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:8px;border-radius:10px;display:flex;gap:8px}
+    .tab{padding:8px 14px;border-radius:8px;cursor:pointer;color:var(--muted);user-select:none}
+    .tab.active{background:linear-gradient(90deg,rgba(228,63,63,0.14),rgba(228,63,63,0.06));color:#fff}
+
+    main{margin-top:18px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.6)}
+
+    /* Upload form */
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    label{font-size:13px;color:var(--muted)}
+    input[type=text],select,input[type=file]{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:8px;color:inherit}
+    button{background:var(--red);border:none;padding:10px 14px;border-radius:10px;color:white;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+    .uploads{margin-top:12px;display:grid;gap:10px}
+    .upload-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .meta{display:flex;gap:12px;align-items:center}
+    .owner-badge{padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.25);font-size:13px}
+    .small{font-size:13px;color:var(--muted)}
+
+    .iframe-modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center}
+    .iframe-wrap{width:95%;height:90%;background:#000;border-radius:8px;overflow:hidden}
+    .iframe-top{display:flex;justify-content:flex-end;padding:6px;background:rgba(255,255,255,0.02)}
+    .iframe-top button{margin-right:6px}
+
+    footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+
+    @media (max-width:640px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">PS</div>
+        <div>
+          <h1>Press Start</h1>
+          <div class="byline">Created by Phantom_King and Weedle616</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="small">Local demo — games you upload stay in your browser only</div>
+      </div>
+    </header>
+
+    <nav role="navigation" aria-label="Main navigation">
+      <div id="tab-merch" class="tab">Merch</div>
+      <div id="tab-games" class="tab active">Games</div>
+    </nav>
+
+    <main>
+      <section id="merch" class="card" style="display:none">
+        <h2>Merch</h2>
+        <p class="small">This area is a placeholder for merch items. You can add product links, images and buy buttons here later.</p>
+      </section>
+
+      <section id="games" class="card">
+        <h2>Games</h2>
+        <p class="small">Upload game files from your computer. Select who uploaded the file (Phantom_King or Weedle616). Uploaded HTML files can be played in a browser tab or inside the page.</p>
+
+        <div style="margin-top:12px" class="row">
+          <div style="flex:1;min-width:160px">
+            <label>Owner</label><br>
+            <select id="owner">
+              <option>Phantom_King</option>
+              <option>Weedle616</option>
+            </select>
+          </div>
+
+          <div style="flex:2;min-width:220px">
+            <label>Title</label><br>
+            <input id="title" type="text" placeholder="Game title (e.g. Awesome Racer)" />
+          </div>
+
+          <div style="flex:3;min-width:220px">
+            <label>File</label><br>
+            <input id="file" type="file" />
+          </div>
+
+          <div style="display:flex;align-items:end">
+            <button id="uploadBtn">Upload</button>
+          </div>
+        </div>
+
+        <div class="uploads" id="uploadsList" aria-live="polite"></div>
+
+      </section>
+
+    </main>
+
+    <footer class="small">Border color is red as requested. Files are kept locally in your browser only (no server upload).</footer>
+  </div>
+
+  <!-- iframe modal -->
+  <div id="iframeModal" class="iframe-modal" style="display:none">
+    <div class="iframe-wrap">
+      <div class="iframe-top">
+        <button id="openNewTab" class="ghost">Open in new tab</button>
+        <button id="closeModal">Close</button>
+      </div>
+      <iframe id="gameFrame" srcdoc="" style="width:100%;height:calc(100% - 36px);border:0"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const uploadsKey = 'pw_uploads_v1';
+
+    function saveUploads(list){localStorage.setItem(uploadsKey, JSON.stringify(list));}
+    function loadUploads(){try{return JSON.parse(localStorage.getItem(uploadsKey)||'[]')}catch(e){return []}}
+
+    const uploadsListEl = document.getElementById('uploadsList');
+    const ownerEl = document.getElementById('owner');
+    const titleEl = document.getElementById('title');
+    const fileEl = document.getElementById('file');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    let uploads = loadUploads();
+
+    function fileToBase64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+
+    async function addUpload(){
+      const file = fileEl.files[0];
+      const title = titleEl.value.trim() || (file?file.name:'Untitled');
+      const owner = ownerEl.value;
+      if(!file){alert('Select a file first');return}
+      const id = Date.now() + '-' + Math.random().toString(36).slice(2,8);
+      const item = {id,title,owner,name:file.name,size:file.size,type:file.type,uploaded: (new Date()).toISOString()};
+      if(file.size <= 2*1024*1024){
+        try{item.data = await fileToBase64(file);}catch(e){console.error(e)}
+      } else {
+        item.note = 'Large file stored temporarily in session (won\'t persist if you clear storage).';
+      }
+      item.url = URL.createObjectURL(file);
+      uploads.unshift(item);
+      saveUploads(uploads.map(u=>{const copy={...u};delete copy.url;return copy}));
+      renderUploads();
+      titleEl.value='';fileEl.value='';
+    }
+
+    function renderUploads(){
+      uploadsListEl.innerHTML='';
+      if(uploads.length===0){uploadsListEl.innerHTML='<div class="small">No games uploaded yet.</div>';return}
+      uploads.forEach(u=>{
+        const el = document.createElement('div');el.className='upload-item';
+        const meta = document.createElement('div');meta.className='meta';
+        const info = document.createElement('div');
+        info.innerHTML = `<div style="font-weight:600">${escapeHtml(u.title)}</div><div class="small">${escapeHtml(u.name)} • ${formatBytes(u.size)} • ${new Date(u.uploaded).toLocaleString()}</div>`;
+        const owner = document.createElement('div');owner.className='owner-badge';owner.textContent = u.owner;
+        meta.appendChild(info);meta.appendChild(owner);
+        const actions = document.createElement('div');
+
+        const isHtml = (u.type === 'text/html') || (u.name && u.name.toLowerCase().endsWith('.html')) || (u.data && u.data.slice(0,20).includes('text/html'));
+        const playBtn = document.createElement('button');playBtn.className='ghost';playBtn.textContent = isHtml ? 'Play' : 'Preview';
+        playBtn.onclick = ()=>openPlay(u);
+        const dlBtn = document.createElement('button');dlBtn.textContent='Download';dlBtn.onclick = ()=>downloadUpload(u);
+        const removeBtn = document.createElement('button');removeBtn.className='ghost';removeBtn.textContent='Remove';removeBtn.onclick = ()=>removeUpload(u.id);
+
+        actions.appendChild(playBtn);actions.appendChild(dlBtn);actions.appendChild(removeBtn);
+
+        el.appendChild(meta);el.appendChild(actions);
+        uploadsListEl.appendChild(el);
+      })
+    }
+
+    function downloadUpload(u){
+      if(u.data){const a=document.createElement('a');a.href=u.data;a.download=u.name;document.body.appendChild(a);a.click();a.remove();}
+      else if(u.url){const a=document.createElement('a');a.href=u.url;a.download=u.name;document.body.appendChild(a);a.click();a.remove();}
+      else alert('This file is not stored in your browser. Re-upload to download.');
+    }
+
+    function removeUpload(id){
+      uploads = uploads.filter(u=>u.id!==id);
+      saveUploads(uploads.map(u=>{const copy={...u};delete copy.url;return copy}));
+      renderUploads();
+    }
+
+    const modal = document.getElementById('iframeModal');
+    const frame = document.getElementById('gameFrame');
+    const closeModalBtn = document.getElementById('closeModal');
+    const openNewTabBtn = document.getElementById('openNewTab');
+    let currentOpen = null;
+
+    function openPlay(u){
+      currentOpen = u;
+      if(u.data && u.data.startsWith('data:text/html')){
+        try{
+          const comma = u.data.indexOf(',');
+          const decoded = atob(u.data.slice(comma+1));
+          frame.srcdoc = decoded;
+        }catch(e){frame.srcdoc = '<p>Failed to load HTML preview.</p>'}
+        modal.style.display='flex';
+      } else if(u.url && (u.type === 'text/html' || u.name.toLowerCase().endsWith('.html'))){
+        fetch(u.url).then(r=>r.text()).then(txt=>{frame.srcdoc = txt;modal.style.display='flex';}).catch(e=>{window.open(u.url,'_blank')});
+      } else if(u.type.startsWith('image/') || u.name.toLowerCase().match(/\.(png|jpg|jpeg|gif|webp)$/)){
+        const html = `<html><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center"><img src="${u.data||u.url}" style="max-width:100%;max-height:100%"/></body></html>`;
+        frame.srcdoc = html;modal.style.display='flex';
+      } else {
+        alert('Preview not available for this file type. Use Download to open it on your device.');
+      }
+    }
+
+    closeModalBtn.onclick = ()=>{modal.style.display='none';frame.srcdoc='';}
+    openNewTabBtn.onclick = ()=>{
+      if(!currentOpen) return;
+      if(currentOpen.data) window.open(currentOpen.data,'_blank');
+      else if(currentOpen.url) window.open(currentOpen.url,'_blank');
+      else alert('No URL available');
+    }
+
+    function formatBytes(bytes){if(bytes<1024) return bytes+' B'; if(bytes<1024*1024) return (bytes/1024).toFixed(1)+' KB'; return (bytes/(1024*1024)).toFixed(2)+' MB'}
+    function escapeHtml(s){return String(s).replace(/[&<>\"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]||c))}
+
+    uploadBtn.addEventListener('click', addUpload);
+
+    document.getElementById('tab-merch').addEventListener('click', ()=>{document.getElementById('merch').style.display='block';document.getElementById('games').style.display='none';document.getElementById('tab-merch').classList.add('active');document.getElementById('tab-games').classList.remove('active')});
+    document.getElementById('tab-games').addEventListener('click', ()=>{document.getElementById('merch').style.display='none';document.getElementById('games').style.display='block';document.getElementById('tab-games').classList.add('active');document.getElementById('tab-merch').classList.remove('active')});
+
+    (function rehydrate(){
+      const stored = loadUploads();
+      uploads = stored.map(s=>{
+        const copy = {...s};
+        return copy;
+      });
+      renderUploads();
+    })();
+
+  </script>
+</body>
+</html>
